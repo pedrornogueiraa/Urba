@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programa de Imersão — Urba Loteamentos · Finanças Estruturadas</title>
+<meta name="description" content="Programa de imersão em finanças estruturadas, CRI e FIDC para a Urba Loteamentos — Grupo MRV">
+<meta name="author" content="Pedro Henrique Rodrigues Nogueira">
+<style>
+/* OFFLINE-FIRST FONT STACK */
+/* Playfair Display fallback → Georgia, serif */
+/* IBM Plex Mono fallback → Consolas, monospace */
+/* IBM Plex Sans fallback → system-ui, sans-serif */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+/* Fallback definitions - used when Google Fonts unavailable */
+:root {
+  --font-display: 'Playfair Display', 'Georgia', 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', 'Courier New', monospace;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+</style>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2430;
+    --accent: #c8a96e;
+    --accent2: #4a90d9;
+    --accent3: #6ecfa0;
+    --accent4: #d96a6a;
+    --accent6: #e8a84a;
+    --text: #e8e4dc;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,169,110,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,169,110,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+  header { padding: 60px 0 40px; border-bottom: 1px solid var(--border); }
+  .header-tag { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; opacity: 0; animation: fadeUp 0.6s ease forwards 0.1s; }
+  h1 { font-family: var(--font-display); font-size: clamp(36px, 6vw, 72px); font-weight: 900; line-height: 1; color: var(--text); opacity: 0; animation: fadeUp 0.6s ease forwards 0.2s; }
+  h1 span { color: var(--accent); }
+  .header-sub { font-size: 15px; color: var(--text-dim); margin-top: 16px; max-width: 600px; line-height: 1.6; font-weight: 300; opacity: 0; animation: fadeUp 0.6s ease forwards 0.35s; }
+  .header-meta { display: flex; gap: 32px; margin-top: 32px; opacity: 0; animation: fadeUp 0.6s ease forwards 0.45s; flex-wrap: wrap; }
+  .meta-item { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+  .meta-item strong { display: block; font-size: 20px; font-weight: 500; color: var(--text); font-family: var(--font-display); letter-spacing: 0; }
+  .nav { display: flex; gap: 4px; padding: 24px 0; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; opacity: 0; animation: fadeUp 0.6s ease forwards 0.5s; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 16px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; white-space: nowrap; transition: all 0.2s; border-radius: 2px; }
+  .nav-btn:hover, .nav-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .module-section { display: none; padding: 40px 0; }
+  .module-section.active { display: block; animation: fadeUp 0.4s ease forwards; }
+  .module-header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 40px; }
+  .module-number { font-family: var(--font-display); font-size: 80px; font-weight: 900; color: var(--border); line-height: 1; flex-shrink: 0; }
+  .module-info h2 { font-family: var(--font-display); font-size: 32px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .module-info .module-days { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .module-info p { font-size: 14px; color: var(--text-dim); line-height: 1.7; max-width: 680px; font-weight: 300; }
+  .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .day-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 24px; position: relative; overflow: hidden; cursor: pointer; transition: all 0.25s; }
+  .day-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--card-accent, var(--accent)); transform: scaleY(0); transform-origin: bottom; transition: transform 0.3s ease; }
+  .day-card:hover { border-color: var(--card-accent, var(--accent)); background: var(--surface2); transform: translateY(-2px); }
+  .day-card:hover::before { transform: scaleY(1); }
+  .day-card.expanded { border-color: var(--card-accent, var(--accent)); background: var(--surface2); }
+  .day-card.expanded::before { transform: scaleY(1); }
+  .day-num { font-family: var(--font-mono); font-size: 10px; color: var(--card-accent, var(--accent)); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .day-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+  .day-preview { font-size: 12px; color: var(--text-muted); line-height: 1.6; font-weight: 300; }
+  .day-content { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .day-card.expanded .day-content { display: block; }
+  .content-block { margin-bottom: 16px; }
+  .content-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .content-items { list-style: none; }
+  .content-items li { font-size: 13px; color: var(--text-dim); padding: 5px 0 5px 16px; position: relative; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .content-items li::before { content: '→'; position: absolute; left: 0; color: var(--card-accent, var(--accent)); font-size: 11px; }
+  .deliverable-box { background: rgba(200,169,110,0.05); border: 1px solid rgba(200,169,110,0.15); border-radius: 2px; padding: 12px 16px; margin-top: 16px; }
+  .deliverable-box .label { font-family: var(--font-mono); font-size: 10px; color: var(--accent); letter-spacing: 2px; margin-bottom: 6px; }
+  .deliverable-box p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .warn-box { background: rgba(217,106,106,0.07); border: 1px solid rgba(217,106,106,0.2); border-radius: 2px; padding: 12px 16px; margin-top: 16px; }
+  .warn-box .label { font-family: var(--font-mono); font-size: 10px; color: var(--accent4); letter-spacing: 2px; margin-bottom: 6px; }
+  .warn-box p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .insight-box { background: rgba(74,144,217,0.06); border: 1px solid rgba(74,144,217,0.2); border-radius: 2px; padding: 12px 16px; margin-top: 16px; }
+  .insight-box .label { font-family: var(--font-mono); font-size: 10px; color: var(--accent2); letter-spacing: 2px; margin-bottom: 6px; }
+  .insight-box p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .insights-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 32px; }
+  .insight-card { background: var(--surface); border: 1px solid var(--border); padding: 24px; border-radius: 4px; }
+  .insight-icon { font-size: 24px; margin-bottom: 12px; }
+  .insight-card h3 { font-family: var(--font-display); font-size: 16px; color: var(--text); margin-bottom: 8px; }
+  .insight-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; font-weight: 300; }
+  .new-badge { display: inline-block; font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; background: rgba(232,168,74,0.15); color: var(--accent6); border: 1px solid rgba(232,168,74,0.3); border-radius: 2px; padding: 2px 6px; margin-left: 8px; vertical-align: middle; }
+  .progress-row { display: flex; gap: 4px; margin-bottom: 32px; flex-wrap: wrap; }
+  .progress-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.3s; }
+  .progress-dot.m1 { background: var(--accent); }
+  .progress-dot.m2 { background: var(--accent2); }
+  .progress-dot.m3 { background: var(--accent3); }
+  .progress-dot.m4 { background: var(--accent4); }
+  .progress-dot.m6 { background: var(--accent6); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  footer { border-top: 1px solid var(--border); padding: 40px 0; margin-top: 60px; }
+  .footer-text { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+  .footer-text strong { color: var(--accent); }
+  @media (max-width: 600px) { .days-grid { grid-template-columns: 1fr; } .module-number { font-size: 48px; } h1 { font-size: 36px; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-tag">Programa de Imersão · Mercado de Capitais & Finanças Estruturadas · v2</div>
+    <h1>30 Dias para<br><span>Dominar o Jogo</span></h1>
+    <p class="header-sub">Do zero técnico ao interlocutor estratégico em operações de CRI e FIDC. Um programa desenhado para quem entra com rigor analítico e precisa falar a língua do mercado de capitais em semanas.</p>
+    <div class="header-meta">
+      <div class="meta-item"><strong>30</strong>dias de imersão</div>
+      <div class="meta-item"><strong>6</strong>módulos temáticos</div>
+      <div class="meta-item"><strong>42</strong>sessões de estudo</div>
+      <div class="meta-item"><strong>1</strong>objetivo</div>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showModule('overview')">Visão Geral</button>
+    <button class="nav-btn" onclick="showModule('m1')">M1 · Fundamentos</button>
+    <button class="nav-btn" onclick="showModule('m2')">M2 · Instrumentos</button>
+    <button class="nav-btn" onclick="showModule('m3')">M3 · Modelagem</button>
+    <button class="nav-btn" onclick="showModule('m4')">M4 · Corporativo</button>
+    <button class="nav-btn" onclick="showModule('m5')">M5 · Negociação</button>
+    <button class="nav-btn" onclick="showModule('m6')">M6 · Avançado ✦</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <div id="overview" class="module-section active">
+    <div class="module-header">
+      <div class="module-number">30</div>
+      <div class="module-info">
+        <div class="module-days">Visão Geral do Programa · v2</div>
+        <h2>A Estratégia dos 30 Dias</h2>
+        <p>Você não precisa virar banqueiro em 30 dias. Você precisa virar o profissional mais preparado da mesa quando o CFO perguntar: "quanto custa emitir mais 200mi em CRI hoje?" — e dar uma resposta que faça os bancos te respeitarem.</p>
+      </div>
+    </div>
+    <div class="progress-row">
+      <div title="M1 · Fundamentos" class="progress-dot m1"></div><div class="progress-dot m1"></div><div class="progress-dot m1"></div><div class="progress-dot m1"></div><div class="progress-dot m1"></div><div class="progress-dot m1"></div>
+      <div title="M2 · Instrumentos" class="progress-dot m2"></div><div class="progress-dot m2"></div><div class="progress-dot m2"></div><div class="progress-dot m2"></div><div class="progress-dot m2"></div><div class="progress-dot m2"></div>
+      <div title="M3 · Modelagem" class="progress-dot m3"></div><div class="progress-dot m3"></div><div class="progress-dot m3"></div><div class="progress-dot m3"></div><div class="progress-dot m3"></div><div class="progress-dot m3"></div>
+      <div title="M4 · Corporativo" class="progress-dot m4"></div><div class="progress-dot m4"></div><div class="progress-dot m4"></div><div class="progress-dot m4"></div><div class="progress-dot m4"></div><div class="progress-dot m4"></div>
+      <div title="M5 · Negociação" class="progress-dot" style="background:#a78de8"></div><div class="progress-dot" style="background:#a78de8"></div><div class="progress-dot" style="background:#a78de8"></div><div class="progress-dot" style="background:#a78de8"></div><div class="progress-dot" style="background:#a78de8"></div><div class="progress-dot" style="background:#a78de8"></div>
+      <div title="M6 · Avançado" class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div><div class="progress-dot m6"></div>
+    </div>
+    <div class="insights-grid">
+      <div class="insight-card" style="border-color: rgba(200,169,110,0.3)">
+        <div class="insight-icon">🏗️</div>
+        <h3>Módulo 1 — Fundamentos (Dias 1–6)</h3>
+        <p>Mercado de capitais, securitização, lógica de cessão de crédito, anatomia de recebíveis imobiliários. A base que torna tudo o mais compreensível.</p>
+      </div>
+      <div class="insight-card" style="border-color: rgba(74,144,217,0.3)">
+        <div class="insight-icon">🔬</div>
+        <h3>Módulo 2 — Instrumentos (Dias 7–12)</h3>
+        <p>CRI e FIDC em profundidade: estrutura, partes envolvidas, covenants, eventos de liquidação, rating, regulação CVM/BACEN.</p>
+      </div>
+      <div class="insight-card" style="border-color: rgba(110,207,160,0.3)">
+        <div class="insight-icon">📊</div>
+        <h3>Módulo 3 — Modelagem (Dias 13–18)</h3>
+        <p>Fluxo de caixa de carteira, curvas de inadimplência, subordinação, Duration, TIR do investidor, sensibilidades e stress tests.</p>
+      </div>
+      <div class="insight-card" style="border-color: rgba(217,106,106,0.3)">
+        <div class="insight-icon">🏢</div>
+        <h3>Módulo 4 — Corporativo (Dias 19–24)</h3>
+        <p>Dinâmica com C-levels, construção de relatórios executivos, gestão de relacionamento com bancos, fundos e agências de rating.</p>
+      </div>
+      <div class="insight-card" style="border-color: rgba(167,141,232,0.3)">
+        <div class="insight-icon">⚔️</div>
+        <h3>Módulo 5 — Negociação (Dias 25–30)</h3>
+        <p>Como negociar spread, taxa de estruturação, gatilhos de recompra, condições de novas emissões. Estratégia e comportamento na mesa.</p>
+      </div>
+      <div class="insight-card" style="border-color: rgba(232,168,74,0.4)">
+        <div class="insight-icon">🧠</div>
+        <h3>Módulo 6 — Avançado <span class="new-badge">novo</span></h3>
+        <p>Waterfall, tranching, credit enhancement, precificação, roadshow, erros clássicos de emissores, modelagem Excel passo a passo, otimização de funding e governança.</p>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🎯</div>
+        <h3>Como usar este plano</h3>
+        <p>Clique em cada módulo no menu acima. Dentro de cada módulo, clique nos cards dos dias para abrir o conteúdo detalhado. Use como guia de estudo, não como checklist rígido.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÓDULO 1 -->
+  <div id="m1" class="module-section">
+    <div class="module-header">
+      <div class="module-number">01</div>
+      <div class="module-info">
+        <div class="module-days">Dias 1 — 6</div>
+        <h2>Fundamentos do Mercado</h2>
+        <p>Antes de falar de CRI ou FIDC, você precisa entender a lógica por trás da securitização: por que empresas cedem crédito, quem compra, como o dinheiro flui e quais são os incentivos de cada parte.</p>
+      </div>
+    </div>
+    <div class="days-grid">
+      <div class="day-card" style="--card-accent: var(--accent)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 01</div>
+        <div class="day-title">O Negócio da Urba — De Dentro para Fora</div>
+        <div class="day-preview">Entenda o modelo de negócio antes de entender os instrumentos financeiros.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>Como funciona um loteamento: aquisição de terreno, aprovação, infraestrutura, vendas, financiamento próprio</li>
+              <li>O que são os recebíveis da Urba: o cliente compra o lote, paga em parcelas mensais — essas parcelas são o ativo que será securitizado</li>
+              <li>Diferença entre crédito imobiliário de incorporação vs. loteamento: garantia, prazo, indexador</li>
+              <li>Por que a Urba financia diretamente em vez de usar banco? Margem, controle, velocidade de vendas</li>
+              <li>Leia o Release de Resultados mais recente do Grupo MRV&CO (acesso público no RI)</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Entregável Mental</div>
+            <p>Consiga explicar em 3 minutos: "a Urba vende lotes, financia as parcelas, e depois transforma essas parcelas em títulos que vende para investidores."</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 02</div>
+        <div class="day-title">Securitização — A Lógica Fundamental</div>
+        <div class="day-preview">Por que uma empresa cederia crédito que vai receber no futuro? O que é securitização e por que existe.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>Definição de securitização: transformar ativos ilíquidos (recebíveis) em títulos líquidos negociáveis</li>
+              <li>A lógica econômica: a empresa adianta caixa hoje, com custo menor que empréstimo bancário, sem aumentar dívida corporativa no balanço (off-balance)</li>
+              <li>O que é uma SPE/SPV: isolamento do risco do originador</li>
+              <li>True sale: cessão definitiva vs. cessão com coobrigação — implicações de rating e balanço</li>
+              <li>Fluxo simplificado: Originador → cede crédito → Securitizadora → emite CRI → Investidor paga → recursos para a empresa</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Entregável Mental</div>
+            <p>Desenhe no papel o fluxo de dinheiro e de risco em uma securitização. Se conseguir desenhar, entendeu.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 03</div>
+        <div class="day-title">Mercado de Capitais Brasileiro — Mapa Geral</div>
+        <div class="day-preview">Os players, os reguladores, os instrumentos. O ecossistema onde você vai operar.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>CVM: regula valores mobiliários, CRIs, FIDCs, FIIs</li>
+              <li>BACEN: regula o sistema financeiro, instituições financeiras, depósitos</li>
+              <li>ANBIMA: autorregulação, códigos de conduta, base de dados de emissões — você usará muito</li>
+              <li>B3: câmara de liquidação, custódia, negociação secundária</li>
+              <li>Securitizadoras: Virgo, Habitasec, Opea, RB Capital, True — quem são, o que fazem</li>
+              <li>Coordenadores Líderes: BTG, Itaú BBA, Bradesco BBI, XP, Santander</li>
+              <li>Agências de Rating: Fitch, Moody's, S&P, Austin, SR Rating</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Tarefa Prática</div>
+            <p>Acesse data.anbima.com.br e explore emissões de CRI do setor imobiliário. Veja volumes, taxas e prazos. Isso é o seu benchmark de mercado.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 04</div>
+        <div class="day-title">Taxas de Juros e Indexadores — A Língua do Mercado</div>
+        <div class="day-preview">CDI, IPCA, IGP-M, TR, TJLP. A base para entender spread e custo de emissão.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>CDI: referência para renda fixa. O que é, como é calculado, por que oscila com a Selic</li>
+              <li>IPCA e IGP-M: CRIs frequentemente são IPCA+ [spread]</li>
+              <li>O que é spread: a remuneração acima do indexador. "IPCA + 7% a.a." — o 7% é o spread</li>
+              <li>Duration (Macaulay): prazo médio ponderado dos fluxos. Quanto maior, mais sensível a juro</li>
+              <li>Relação preço × taxa: se a taxa de mercado sobe, o preço do título cai</li>
+              <li>Curva de juros (yield curve): o que ela sinaliza sobre expectativas de mercado</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Exercício</div>
+            <p>Calcule o valor futuro de R$ 1.000 a IPCA+8% por 10 anos. Refaça com IPCA+6%. Sinta o que 200bps representam em uma década.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 05</div>
+        <div class="day-title">Carteira de Recebíveis — Anatomia e Qualidade</div>
+        <div class="day-preview">A qualidade da carteira define o custo da operação. Entenda o que compõe um portfólio de crédito imobiliário.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>Composição: LTV (Loan-to-Value), prazo médio, ticket médio, dispersão geográfica</li>
+              <li>Curva de inadimplência: como ela evolui ao longo do tempo de contrato</li>
+              <li>Vintage analysis: inadimplência por safra (ano de originação)</li>
+              <li>Pré-pagamento: quando o devedor quita antes do prazo — impacto no fluxo do CRI</li>
+              <li>Critérios de elegibilidade: quais contratos podem entrar na cessão</li>
+              <li>Over-collateralization: ceder R$ 120 de recebíveis para emitir R$ 100 de CRI</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Exercício Mental</div>
+            <p>Pense como investidor: quais 5 perguntas você faria sobre a carteira antes de comprar um CRI lastreado em lotes de Minas Gerais?</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 06</div>
+        <div class="day-title">Revisão + Primeiro Vocabulário Executivo</div>
+        <div class="day-preview">Consolide a semana. Comece a construir o vocabulário que você vai usar em reuniões de C-level.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Termos que você deve usar com naturalidade</div>
+            <ul class="content-items">
+              <li>"Temos R$ X em recebíveis elegíveis para uma nova emissão"</li>
+              <li>"O custo atual está em IPCA + X%, queremos reduzir 50bps no próximo deal"</li>
+              <li>"Bps" = basis points. 1% = 100bps. Use sempre "bps", não "pontos percentuais" com o mercado</li>
+              <li>"A carteira tem LTV médio de 60% — bem confortável para o risco que estamos oferecendo"</li>
+              <li>"Precisamos monitorar a curva de inadimplência da safra 2022 que está levantando"</li>
+              <li>"O over-collateral atual cobre 1,3x — podemos apertar um pouco mais"</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Entregável da Semana</div>
+            <p>Escreva 5 linhas explicando para um amigo o que a Urba faz com seus recebíveis e por que faz sentido financeiramente. Se conseguir, a base está sólida.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÓDULO 2 -->
+  <div id="m2" class="module-section">
+    <div class="module-header">
+      <div class="module-number">02</div>
+      <div class="module-info">
+        <div class="module-days">Dias 7 — 12</div>
+        <h2>CRI e FIDC em Profundidade</h2>
+        <p>Vamos dissecar os instrumentos que a Urba usa. CRI e FIDC são diferentes em estrutura, regulação e público-alvo — mas você precisa dominar ambos para ser o interlocutor técnico que a empresa precisa.</p>
+      </div>
+    </div>
+    <div class="days-grid">
+      <div class="day-card" style="--card-accent: var(--accent2)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 07</div>
+        <div class="day-title">CRI — Anatomia Completa</div>
+        <div class="day-preview">Certificado de Recebíveis Imobiliários: o que é, como se estrutura, quem pode emitir e quem compra.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>Definição legal: título de crédito imobiliário emitido exclusivamente por securitizadoras (Lei 9.514/97 e Lei 14.430/22)</li>
+              <li>Regime Fiduciário: os créditos cedidos ficam separados do patrimônio da securitizadora</li>
+              <li>Séries sênior e subordinada: sênior recebe primeiro, subordinada absorve perdas</li>
+              <li>Agente Fiduciário: quem é, o que fiscaliza, como você se relaciona com ele</li>
+              <li>Covenants: cláusulas restritivas. Ex: manter índice de cobertura acima de X</li>
+              <li>Eventos de liquidação antecipada e vencimento antecipado: os "gatilhos" que você vai monitorar</li>
+              <li>Isenção de IR para pessoa física investidora: por que isso barateia o custo para a Urba</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Tarefa</div>
+            <p>Leia ao menos 1 Prospecto de CRI imobiliário na CVM (cvm.gov.br). Foque no "Sumário do CRI" e em "Fatores de Risco". Você vai reconhecer a estrutura que estudou.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent2)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 08</div>
+        <div class="day-title">FIDC — Anatomia Completa</div>
+        <div class="day-preview">Fundo de Investimento em Direitos Creditórios: mesma lógica de securitização, arquitetura completamente diferente.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>FIDC é um fundo (condomínio de investidores), não um título — estrutura regulatória diferente (ICVM 175/22)</li>
+              <li>Partes: cedente (Urba), administrador fiduciário, gestor, custodiante, agente de cobrança</li>
+              <li>Cotas Sênior, Mezanino, Subordinada: hierarquia de pagamentos e absorção de perdas</li>
+              <li>Subordinação mínima: % de cotas subordinadas que o cedente geralmente mantém — alinha incentivos</li>
+              <li>Quando usar FIDC vs. CRI: FIDC é mais flexível, mais rápido, público qualificado/profissional. CRI tem isenção de IR, mercado secundário</li>
+              <li>Resolução CVM 175: nova regulação de fundos — impactos para FIDCs pós-2023</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Diferença Crítica</div>
+            <p>CRI = título de crédito (você compra um papel). FIDC = fundo (você compra uma cota). Essa diferença muda regulação, investidor-alvo e estrutura de custos.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent2)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 09</div>
+        <div class="day-title">Rating — Como as Agências Avaliam</div>
+        <div class="day-preview">Rating não é só um carimbo. É o que define o spread pago e o universo de investidores.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>Escala: AAA, AA, A, BBB (investment grade) vs. BB, B, CCC (especulativo)</li>
+              <li>O que as agências avaliam: qualidade da carteira, over-collateral, mecanismos de proteção, histórico do originador</li>
+              <li>Rating do emissor vs. rating da operação: a série sênior pode ter AAA mesmo que a Urba tenha rating menor</li>
+              <li>Rating trigger: se o rating cair para determinado nível, pode acionar eventos contratuais</li>
+              <li>Processo: data room, roadshow com a agência, carta de conforto, monitoramento periódico</li>
+              <li>Impacto no spread: AAA paga menos. Cada notch de rating representa X bps de diferença</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Exercício</div>
+            <p>Busque no site da Fitch Brasil ou S&P relatórios de rating de CRIs imobiliários. Leia a metodologia resumida. Anote quais métricas de carteira eles mais valorizam.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent2)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 10</div>
+        <div class="day-title">O Processo de uma Nova Emissão — Da Decisão ao Dinheiro</div>
+        <div class="day-preview">Entender o processo end-to-end é entender onde você agrega valor e quais prazos são críticos.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Etapas de uma emissão de CRI</div>
+            <ul class="content-items">
+              <li>1. Decisão interna: CFO decide captar. Você prepara o case: volume, prazo, custo estimado, uso dos recursos</li>
+              <li>2. Mandato ao banco estruturador: RFP ou negociação direta com 2-3 bancos</li>
+              <li>3. Estruturação: definição de covenants, elegibilidade, série sênior/sub, regime fiduciário</li>
+              <li>4. Rating: data room, apresentação à agência, rating preliminary</li>
+              <li>5. Registro na CVM (ICVM 400) ou dispensa (ICVM 476)</li>
+              <li>6. Bookbuilding: banco sonda investidores, monta o livro, define a taxa final</li>
+              <li>7. Liquidação: investidores pagam, dinheiro chega à Urba (tipicamente D+2)</li>
+              <li>Prazo total: 60-120 dias para CRI público. FIDC privado pode ser 30-60 dias</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Papel do Pedro</div>
+            <p>Você é o orquestrador: prepara o case, coordena o data room, monitora o rating, participa do bookbuilding e garante que os documentos estejam em ordem.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent2)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 11</div>
+        <div class="day-title">Monitoramento Pós-Emissão — O Trabalho do Dia a Dia</div>
+        <div class="day-preview">Depois que o dinheiro chega, começa o trabalho de inteligência que você vai construir na Urba.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que monitorar em cada emissão ativa</div>
+            <ul class="content-items">
+              <li>Saldo devedor da carteira cedida vs. saldo devedor dos títulos emitidos — manter o colchão</li>
+              <li>Inadimplência da carteira por safra e por emissão: alertas precoces de deterioração</li>
+              <li>Índice de cobertura (IC): recebíveis / saldo CRI. Se cair abaixo do covenant, você precisa agir</li>
+              <li>Eventos de substituição: quando um contrato se torna inelegível, é necessário substituir</li>
+              <li>Relatórios periódicos para agentes fiduciários: mensal ou trimestral</li>
+              <li>Monitoramento de rating: acompanhar relatórios de vigilância das agências</li>
+              <li>Movimentação no mercado secundário: se o preço do CRI cai muito, investidores estão preocupados</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">O que você vai construir</div>
+            <p>Um dashboard com todas essas métricas. Uma página que o CFO abre toda segunda-feira e sabe exatamente a saúde de cada emissão.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent2)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 12</div>
+        <div class="day-title">Regulação e Compliance — O que Você Não Pode Ignorar</div>
+        <div class="day-preview">Não precisa virar advogado, mas precisa saber o que existe e quando acionar o jurídico.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que estudar</div>
+            <ul class="content-items">
+              <li>Lei 9.514/97 (CRI) e Lei 14.430/22 (Marco Legal das Garantias/Securitização)</li>
+              <li>ICVM 414 (CRI) e ICVM 175/22 (FIDC): requisitos de registro, disclosure, prospecto</li>
+              <li>ICVM 476 vs. ICVM 400: oferta restrita vs. oferta pública plena</li>
+              <li>Obrigações de disclosure: fato relevante, informe mensal, relatório anual de agente fiduciário</li>
+              <li>LGPD nos contratos de cessão: tratamento de dados dos devedores cedidos</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Regra Prática</div>
+            <p>Você entende a lógica econômica, o jurídico executa. Mas você nunca pode ser "o cara que não entende o que está assinando."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÓDULO 3 -->
+  <div id="m3" class="module-section">
+    <div class="module-header">
+      <div class="module-number">03</div>
+      <div class="module-info">
+        <div class="module-days">Dias 13 — 18</div>
+        <h2>Modelagem Financeira</h2>
+        <p>Aqui está o seu diferencial competitivo como atuário. Você já pensa em fluxos, probabilidades e riscos — agora vamos traduzir isso para a linguagem das operações estruturadas.</p>
+      </div>
+    </div>
+    <div class="days-grid">
+      <div class="day-card" style="--card-accent: var(--accent3)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 13</div>
+        <div class="day-title">Fluxo de Caixa da Carteira — Projeção Base</div>
+        <div class="day-preview">O coração de qualquer modelo de securitização: projetar os recebimentos futuros da carteira.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Estrutura do modelo</div>
+            <ul class="content-items">
+              <li>Tabela de contratos: saldo devedor, parcela mensal, prazo restante, indexador, data de vencimento</li>
+              <li>Projeção de amortização: projetar as parcelas mês a mês até o último contrato</li>
+              <li>Ajuste por pré-pagamento: aplicar uma curva de CPR (Conditional Prepayment Rate)</li>
+              <li>Ajuste por inadimplência: aplicar curva de default esperado por safra</li>
+              <li>Resultado: fluxo de caixa esperado da carteira mês a mês</li>
+              <li>Comparação com o serviço da dívida do CRI: o fluxo da carteira precisa cobrir com folga o pagamento aos investidores</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Seu Ativo Atuarial</div>
+            <p>Você já modela tábuas de mortalidade e fluxos previdenciários. A lógica é análoga: substituindo vidas por contratos e mortalidade por inadimplência. Essa ponte é o seu diferencial.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent3)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 14</div>
+        <div class="day-title">Modelagem de Inadimplência e Perdas</div>
+        <div class="day-preview">O risco central de qualquer carteira de crédito. Como projetar, estressar e comunicar.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que modelar</div>
+            <ul class="content-items">
+              <li>Vintage analysis: criar curvas de inadimplência por coorte (ano de originação)</li>
+              <li>PD × LGD × EAD = Perda Esperada: o tripé de qualquer modelo de crédito</li>
+              <li>LGD no contexto de loteamento: o que a Urba recupera quando retoma o lote?</li>
+              <li>Cenários: base, otimista, estressado. No cenário estressado, a operação ainda paga os investidores?</li>
+              <li>Breakeven de inadimplência: "nossa estrutura aguenta até X% antes de prejudicar a série sênior"</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Como usar em reunião</div>
+            <p>"No nosso cenário estressado — 2x a inadimplência histórica — o índice de cobertura ainda é de 1,15x. Há margem confortável." Isso é o que o banco quer ouvir antes de propor um spread menor.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent3)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 15</div>
+        <div class="day-title">Custo Efetivo de Captação — O Número que o CFO Quer</div>
+        <div class="day-preview">O spread não é o custo total. Entender o custo all-in é essencial para comparar alternativas e negociar.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Componentes do custo all-in</div>
+            <ul class="content-items">
+              <li>Taxa do investidor (spread + indexador): o que o investidor recebe</li>
+              <li>Taxa de estruturação do banco: % sobre o volume, pago upfront (0,3% a 1,5%)</li>
+              <li>Fee da securitizadora: taxa de administração do regime fiduciário</li>
+              <li>Rating: custo da agência (valor fixo por operação + monitoramento anual)</li>
+              <li>Custos legais: advogados de estruturação, due diligence, escrituração</li>
+              <li>Agente fiduciário: taxa de fiscalização</li>
+              <li>Custo efetivo = incluir todos esses custos no fluxo e calcular a TIR do ponto de vista da empresa</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Modelo a construir</div>
+            <p>Planilha comparativa: CRI com Banco A vs. Banco B vs. FIDC privado. Custo all-in, prazo, flexibilidade, covenants. Um quadro de 1 página para o CFO tomar decisão.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent3)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 16</div>
+        <div class="day-title">Análise de Sensibilidade e Stress Testing</div>
+        <div class="day-preview">Os cenários que você apresenta ao CFO definem se ele vai confiar em você para sentar à mesa de negociação.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que modelar</div>
+            <ul class="content-items">
+              <li>Sensibilidade ao spread: se o banco exige +50bps, qual o impacto no custo all-in em R$?</li>
+              <li>Sensibilidade ao volume cedido: ceder R$ 100mm vs. R$ 150mm — qual o custo marginal?</li>
+              <li>Sensibilidade ao pré-pagamento: se os clientes pagam 20% mais rápido, como isso afeta o duration?</li>
+              <li>Stress de inadimplência: como a cobertura evolui se a inadimplência dobrar em 12 meses?</li>
+              <li>Tornado chart: quais variáveis têm mais impacto? Isso direciona onde negociar mais</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Heurística de Negociação</div>
+            <p>No stress test, identifique qual variável tem o maior impacto. Essa é a variável que você defende com mais vigor na negociação com o banco.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent3)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 17</div>
+        <div class="day-title">Métricas de Performance — O Dashboard da Inteligência</div>
+        <div class="day-preview">Quais números você vai monitorar todo mês em cada emissão ativa.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">KPIs por emissão</div>
+            <ul class="content-items">
+              <li>Índice de Cobertura (IC): saldo de recebíveis / saldo do CRI — alerta se cair abaixo do covenant</li>
+              <li>Taxa de inadimplência corrente: % do saldo em atraso &gt;30/60/90 dias</li>
+              <li>CPR (Conditional Prepayment Rate): % anualizado do saldo amortizado antecipadamente</li>
+              <li>Duration corrente: prazo médio ponderado restante — relevante para o investidor</li>
+              <li>Yield to Maturity atual vs. taxa de emissão: se o mercado exige mais, o papel está depreciado</li>
+              <li>Volume disponível para nova cessão: recebíveis elegíveis fora das estruturas existentes</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Entregável</div>
+            <p>Uma tabela com todas as emissões ativas na coluna e todas as métricas na linha. Verde/Amarelo/Vermelho por covenant. Isso é a "central de monitoramento" que você vai construir.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent3)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 18</div>
+        <div class="day-title">Modelagem de uma Nova Emissão — Case Completo</div>
+        <div class="day-preview">Juntando tudo: construa do zero o modelo de uma hipotética nova emissão de CRI para a Urba.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Estrutura do case</div>
+            <ul class="content-items">
+              <li>Selecione uma carteira fictícia: 500 contratos, ticket médio R$ 80k, prazo médio 120 meses, inadimplência histórica de 3%</li>
+              <li>Dimensione a emissão: volume, over-collateral, série sênior vs. subordinada</li>
+              <li>Projete o fluxo da carteira: amortizações, inadimplência, prepagamento</li>
+              <li>Calcule o índice de cobertura ao longo do tempo</li>
+              <li>Estime o custo all-in com spreads de mercado atuais</li>
+              <li>Prepare um stress test com 2 cenários adversos</li>
+              <li>Elabore um resumo executivo de 1 página: "Proposta de Nova Emissão — R$ Xmm em CRI"</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Por que isso importa</div>
+            <p>Quando o CFO te pedir "quero saber se faz sentido emitir mais 150 milhões agora", você vai ter o template pronto. Em 2 dias você entrega uma análise estruturada.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÓDULO 4 -->
+  <div id="m4" class="module-section">
+    <div class="module-header">
+      <div class="module-number">04</div>
+      <div class="module-info">
+        <div class="module-days">Dias 19 — 24</div>
+        <h2>Dinâmica Corporativa e Relacionamentos</h2>
+        <p>Conhecimento técnico sem inteligência relacional é ineficiente. Você vai reportar ao CFO, interagir com bancos, fundos e agências — e cada interação tem uma dinâmica de poder, interesse e expectativa que você precisa navegar com precisão.</p>
+      </div>
+    </div>
+    <div class="days-grid">
+      <div class="day-card" style="--card-accent: var(--accent4)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 19</div>
+        <div class="day-title">Dinâmica com o CFO — Como Ser o Braço Direito</div>
+        <div class="day-preview">Você reporta ao CFO. Entender como ele pensa, o que valoriza e o que o irrita é fundamental.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Como o CFO pensa</div>
+            <ul class="content-items">
+              <li>O CFO pensa em custo de capital, liquidez, covenants, rating e impacto no balanço</li>
+              <li>Ele quer respostas, não perguntas. Chegue com opções, não com dúvidas</li>
+              <li>Uma slide, um número, uma recomendação. Detalhes ficam no apêndice</li>
+              <li>Antecipar é mais valioso que reagir: "CFO, nos próximos 90 dias o covenant X vai ser testado. Já tenho 3 opções prontas"</li>
+              <li>Você é o especialista técnico — ele confia em você para filtrar o que importa</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Armadilhas a evitar</div>
+            <ul class="content-items">
+              <li>Nunca diga "não sei" sem emenda: "não sei agora, mas te respondo até amanhã às 10h"</li>
+              <li>Nunca contradiga o CFO na frente de terceiros</li>
+              <li>Nunca surpresa negativa: se há um problema se formando, ele precisa saber antes de virar crise</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent4)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 20</div>
+        <div class="day-title">Relacionamento com Bancos Estruturadores</div>
+        <div class="day-preview">BTG, Itaú BBA, XP, Santander — cada banco tem uma abordagem diferente. Como se posicionar.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Como o banco enxerga você</div>
+            <ul class="content-items">
+              <li>O banco quer o mandato — e quer fidelidade. Seu trabalho é gerar competição saudável entre 2-3 bancos sem criar inimigos</li>
+              <li>Eles vão tentar te educar para criar dependência. Absorva o conhecimento, mas mantenha independência analítica</li>
+              <li>Nunca compartilhe a proposta de um banco com outro diretamente — mas use as condições como referência</li>
+              <li>O relacionamento não é transacional: cultive os bankers entre operações</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">O que faz um bom interlocutor com banco</div>
+            <ul class="content-items">
+              <li>Ser tecnicamente capaz de questionar as premissas do modelo deles</li>
+              <li>Ter dados sobre a carteira antes de qualquer reunião</li>
+              <li>Saber quando o spread oferecido é mercado e quando está caro</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent4)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 21</div>
+        <div class="day-title">Relacionamento com Investidores</div>
+        <div class="day-preview">Gestoras de fundos, family offices, tesourarias. Quem compra seus papéis e o que os mantém comprando.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Tipos de investidores em CRI/FIDC</div>
+            <ul class="content-items">
+              <li>Fundos de renda fixa (Capitânia, RB Capital Asset, Devant): compram CRIs para carteiras específicas</li>
+              <li>Fundos de papel (FIIs): grande comprador de CRIs com isenção</li>
+              <li>Tesourarias bancárias: compram para ALM e gestão de liquidez</li>
+              <li>Investidores pessoa física (via plataformas): crescente, especialmente em CRI isentos de IR</li>
+              <li>Family offices: vão querer entender a Urba como empresa, não só o papel</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Como manter o relacionamento</div>
+            <ul class="content-items">
+              <li>Relatório mensal de desempenho da carteira cedida: proatividade gera confiança</li>
+              <li>Investor day ou call trimestral com os principais investidores das emissões ativas</li>
+              <li>Quando um investidor liga preocupado: responda com dados, não com tranquilização vazia</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent4)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 22</div>
+        <div class="day-title">Comunicação Executiva — Como Apresentar ao C-Level</div>
+        <div class="day-preview">A análise de 20 páginas não serve para uma reunião de diretoria. O formato é parte do conteúdo.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Princípios de comunicação executiva</div>
+            <ul class="content-items">
+              <li>Pirâmide invertida: conclusão primeiro, dados depois</li>
+              <li>One-pager para decisão: situação, opções, recomendação, próximos passos</li>
+              <li>Evite jargão desnecessário — mas não infantilize quem é da área</li>
+              <li>Dados sem narrativa são ruído. Dados com narrativa são insight</li>
+              <li>Cada slide: uma mensagem principal, visível em 5 segundos</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">O que nunca fazer</div>
+            <ul class="content-items">
+              <li>Ler o slide em voz alta</li>
+              <li>Apresentar um problema sem trazer pelo menos 1 solução</li>
+              <li>Usar mais de 3 métricas em um chart sem hierarquia visual</li>
+              <li>Incerteza não quantificada: "mais ou menos 10%" é pior que "entre 8% e 12%"</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent4)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 23</div>
+        <div class="day-title">Gestão de Relacionamento com Agências de Rating</div>
+        <div class="day-preview">A agência não é um carimbo — é um parceiro técnico que você precisa gerenciar ativamente.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Como se relacionar com a agência</div>
+            <ul class="content-items">
+              <li>Proatividade: informe sobre mudanças relevantes antes que eles perguntem. Surpresa negativa leva a rebaixamento</li>
+              <li>Data room organizado: manter sempre atualizado o pacote de informações para monitoramento</li>
+              <li>Entenda a metodologia deles: leia os relatórios de rating das suas operações</li>
+              <li>Quando o rating é ameaçado: convoque uma call, apresente ações corretivas com prazo</li>
+              <li>Explore a relação: peça guidance sobre o que melhoraria o rating — isso guia a próxima emissão</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: var(--accent4)" onclick="toggleCard(this)">
+        <div class="day-num">Dia 24</div>
+        <div class="day-title">Gestão de Crise — Quando as Coisas Saem do Plano</div>
+        <div class="day-preview">Inadimplência sobe, covenant é testado, agência coloca em perspectiva negativa. O que você faz?</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Protocolo de crise</div>
+            <ul class="content-items">
+              <li>Primeiro: diagnostique com precisão. Qual covenant? Qual o gatilho exato? Qual o prazo de cura?</li>
+              <li>Segundo: comunique internamente antes de externamente. CFO precisa saber antes do banco</li>
+              <li>Terceiro: prepare o pacote de dados para o agente fiduciário e para a agência</li>
+              <li>Quarto: apresente um plano de cura concreto: reforço de carteira, substituição de recebíveis, aporte de subordinada</li>
+              <li>Quinto: comunique aos investidores relevantes proativamente — silêncio gera desconfiança</li>
+              <li>Regra de ouro: nunca minimize um problema para nenhuma contraparte</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Prepare Antes</div>
+            <p>Monte um "playbook de crise" com os 5 cenários mais prováveis e o protocolo de resposta para cada um. Quando a crise chega, você não tem tempo para pensar — só para executar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÓDULO 5 -->
+  <div id="m5" class="module-section">
+    <div class="module-header">
+      <div class="module-number">05</div>
+      <div class="module-info">
+        <div class="module-days">Dias 25 — 30</div>
+        <h2>Negociação e Posicionamento Estratégico</h2>
+        <p>Você está na mesa. O banco acabou de propor IPCA+8,5% para a nova emissão. Seu modelo diz que o mercado está pagando IPCA+7,8%. Como você age?</p>
+      </div>
+    </div>
+    <div class="days-grid">
+      <div class="day-card" style="--card-accent: #a78de8" onclick="toggleCard(this)">
+        <div class="day-num">Dia 25</div>
+        <div class="day-title">A Estrutura de Poder numa Negociação de CRI</div>
+        <div class="day-preview">Quem precisa mais de quem? Entender o poder relativo é o primeiro passo de qualquer negociação.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Dinâmica de poder</div>
+            <ul class="content-items">
+              <li>O banco quer o mandato de estruturação (fee). Você tem múltiplos bancos disponíveis — use isso</li>
+              <li>Se o mercado está aquecido e há demanda de investidores, seu poder aumenta. Em crise, o banco tem mais poder</li>
+              <li>Volume importa: emissões maiores têm spread menor por unidade. Demonstre que você tem pipeline</li>
+              <li>Relacionamento passado conta: bom histórico justifica spread menor</li>
+              <li>Urgência enfraquece: se o banco sabe que você precisa captar este mês, vai aceitar condições piores</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Tática</div>
+            <p>Nunca demonstre urgência. Mesmo que o CFO queira captar em 60 dias, você apresenta ao banco como "estamos avaliando se faz sentido abrir um processo competitivo para uma operação no Q3".</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: #a78de8" onclick="toggleCard(this)">
+        <div class="day-num">Dia 26</div>
+        <div class="day-title">O Processo de RFP — Criando Competição Real</div>
+        <div class="day-preview">Request for Proposal: como solicitar propostas de múltiplos bancos que crie competição genuína.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Como estruturar um RFP eficaz</div>
+            <ul class="content-items">
+              <li>Envie para 3 bancos simultaneamente com as mesmas informações e prazo igual</li>
+              <li>O RFP deve ter: volume indicativo, prazo desejado, indexador preferido, timeline, critérios de avaliação</li>
+              <li>Não informe quais outros bancos receberam o RFP — mas deixe implícito que é um processo competitivo</li>
+              <li>Quando as propostas chegarem: compare spread, fee, prazo, covenants, flexibilidade de série subordinada</li>
+              <li>Use a melhor proposta como âncora: "Banco A veio a IPCA+7,5%. Vocês conseguem melhorar?"</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Template</div>
+            <p>Monte um template de RFP de 1 página para a Urba. Isso vai acelerar cada novo processo e demonstrar profissionalismo que os bancos respeitam.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: #a78de8" onclick="toggleCard(this)">
+        <div class="day-num">Dia 27</div>
+        <div class="day-title">Negociando Spread e Condições — Táticas Práticas</div>
+        <div class="day-preview">A reunião de negociação. O que falar, quando calar, onde ceder e onde não ceder.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Táticas de negociação de spread</div>
+            <ul class="content-items">
+              <li>Ancore com dados: "baseado nos últimos 3 CRIs imobiliários de qualidade similar na ANBIMA, o spread médio foi X"</li>
+              <li>Separe os itens: negocie spread, fee e covenants separadamente</li>
+              <li>Use o modelo: "nosso stress mostra cobertura de 1,4x. Isso justifica um spread de XXX, não YYY"</li>
+              <li>Covenants são moeda: aceite um covenant mais restritivo em troca de 15bps de spread menor</li>
+              <li>Silêncio estratégico: quando o banco fizer uma proposta, não responda imediatamente</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">O que nunca negociar em excesso</div>
+            <ul class="content-items">
+              <li>Gatilhos de liquidação antecipada: esses protegem a Urba também</li>
+              <li>Transparência de dados: nunca aceite auditorias mais intrusivas em troca de nada</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: #a78de8" onclick="toggleCard(this)">
+        <div class="day-num">Dia 28</div>
+        <div class="day-title">Comportamento e Presença Executiva</div>
+        <div class="day-preview">Como você se porta numa reunião de alto nível define como você será tratado nas próximas.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Princípios de presença executiva</div>
+            <ul class="content-items">
+              <li>Preparação é presença: quem chega com dados nunca parece inseguro</li>
+              <li>Fale menos, diga mais: uma frase precisa supera três parágrafos de hedging</li>
+              <li>Admita o que não sabe: "essa questão tributária confirmo com o jurídico" demonstra seriedade</li>
+              <li>Não tente impressionar com jargão: use terminologia técnica quando ela comunica com precisão</li>
+              <li>Ouça para entender o interesse, não apenas a posição</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">O seu diferencial como atuário</div>
+            <ul class="content-items">
+              <li>Você tem disciplina quantitativa rara no mercado de capitais imobiliário</li>
+              <li>"Modelei 3 cenários de inadimplência baseado no histórico de safras" — banqueiros não costumam ouvir isso de clientes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: #a78de8" onclick="toggleCard(this)">
+        <div class="day-num">Dia 29</div>
+        <div class="day-title">Estratégia de Longo Prazo — Construindo a Inteligência da Urba</div>
+        <div class="day-preview">O que você vai construir nos primeiros 6 meses que vai fazer a diferença para os próximos 3 anos.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Prioridades dos primeiros 6 meses</div>
+            <ul class="content-items">
+              <li>Mês 1-2: mapear todas as emissões ativas, entender cada contrato, montar o dashboard de monitoramento</li>
+              <li>Mês 2-3: construir o modelo de fluxo de caixa da carteira total</li>
+              <li>Mês 3-4: estabelecer relacionamento formal com todos os bancos e investidores</li>
+              <li>Mês 4-5: preparar o playbook para a próxima emissão</li>
+              <li>Mês 6: propor ao CFO um calendário de captação para os próximos 12 meses</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Visão Estratégica</div>
+            <p>O valor que você entrega não é executar operações — é dar previsibilidade ao CFO sobre quando captar, quanto captar e a que custo. Quem tem essa visão não é substituído por um banqueiro ou por uma planilha.</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-card" style="--card-accent: #a78de8" onclick="toggleCard(this)">
+        <div class="day-num">Dia 30</div>
+        <div class="day-title">Simulação Final — Você está na Mesa</div>
+        <div class="day-preview">Role-play completo: você é o interlocutor estratégico da Urba numa reunião de nova emissão com o BTG.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Cenário</div>
+            <ul class="content-items">
+              <li>A Urba tem R$ 180mm em recebíveis elegíveis disponíveis para cessão</li>
+              <li>Vocês querem captar R$ 120mm em CRI, série sênior, prazo 7 anos, indexado a IPCA</li>
+              <li>O BTG propôs IPCA+8,2% com fee de 0,8% e 4 covenants</li>
+              <li>Seu modelo diz que o mercado está a IPCA+7,6% para operações similares</li>
+              <li>O Itaú BBA ainda não enviou proposta — você espera amanhã</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">O que você faz nessa reunião?</div>
+            <ul class="content-items">
+              <li>Agradeça a proposta sem demonstrar entusiasmo nem desapontamento</li>
+              <li>Faça 2-3 perguntas técnicas que demonstrem que você analisou profundamente</li>
+              <li>Informe que está avaliando as condições de mercado — sem confirmar outra proposta</li>
+              <li>Peça o prazo de validade da proposta: "vou precisar de 5 dias úteis para avaliar internamente"</li>
+              <li>Volte com a proposta do Itaú em mãos e inicie a rodada de best and final</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Resultado Esperado ao Final dos 30 Dias</div>
+            <p>Você não é o novo funcionário que precisa aprender. Você é o profissional que chegou com um sistema de inteligência na cabeça, pronto para construir.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÓDULO 6 — NOVO -->
+  <div id="m6" class="module-section">
+    <div class="module-header">
+      <div class="module-number">06</div>
+      <div class="module-info">
+        <div class="module-days">Conteúdo Avançado <span class="new-badge">adicionado v2</span></div>
+        <h2>Estrutura Profunda, Precificação e Prática de Mercado</h2>
+        <p>Waterfall, tranching, credit enhancement, precificação de títulos, perspectiva do investidor, roadshow, erros clássicos de emissores, modelagem Excel passo a passo, otimização de funding e governança. O que distingue um técnico de um especialista de referência.</p>
+      </div>
+    </div>
+    <div class="days-grid">
+
+      <!-- T1: WATERFALL -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico A</div>
+        <div class="day-title">Waterfall — A Cascata de Pagamentos</div>
+        <div class="day-preview">A lógica de prioridade que define quem recebe o quê e quando. O coração de qualquer estrutura de securitização.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que é o waterfall</div>
+            <ul class="content-items">
+              <li>Waterfall (cascata) é a ordem contratual de distribuição dos recursos que entram na estrutura — cada real que chega percorre uma hierarquia rígida de destinos</li>
+              <li>Prioridade típica em CRI: (1) custos da operação — agente fiduciário, securitizadora, rating; (2) juros da série sênior; (3) amortização da série sênior; (4) juros da série mezanino (se houver); (5) amortização do mezanino; (6) saldo residual vai para a série subordinada (geralmente retida pela Urba)</li>
+              <li>A série subordinada funciona como um "colchão de absorção": ela só recebe se todas as séries acima foram pagas integralmente</li>
+              <li>Waterfall de principal vs. waterfall de juros: em algumas estruturas, principal e juros têm cascatas separadas — entenda qual se aplica à sua operação</li>
+              <li>Reversed waterfall (amortização turbo): em estruturas com excess spread, o excesso pode ser usado para amortizar a sênior mais rapidamente — reduz duration e aumenta a segurança</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Diagrama mental da cascata</div>
+            <ul class="content-items">
+              <li>Entrada de caixa da carteira → [1] Custos operacionais da estrutura → [2] Juros sênior → [3] Principal sênior → [4] Reserva de liquidez (se necessário repor) → [5] Mezanino → [6] Subordinada</li>
+              <li>Se o caixa que entra não chega ao passo [2], a operação está em stress. Se não chega ao passo [3], está em default técnico</li>
+            </ul>
+          </div>
+          <div class="insight-box">
+            <div class="label">Insight de Mercado</div>
+            <p>Profissionais experientes leem o waterfall antes de qualquer outra seção do prospecto. É onde está a real distribuição de risco. Todo o resto é decoração.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T2: TRANCHING -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico B</div>
+        <div class="day-title">Tranching — A Arte de Fatiar o Risco</div>
+        <div class="day-preview">Como dividir uma carteira de crédito em camadas com perfis de risco/retorno diferentes para atender investidores distintos.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Lógica do tranching</div>
+            <ul class="content-items">
+              <li>Uma carteira de recebíveis tem um único perfil de risco. O tranching permite criar múltiplos perfis sintéticos a partir dessa mesma carteira</li>
+              <li>Tranche Sênior: recebe primeiro, paga menos (menor risco percebido). Targetada para fundos de renda fixa conservadores, tesourarias, FIIs com mandato de crédito de alta qualidade</li>
+              <li>Tranche Mezanino: recebe após a sênior, paga mais. Targetada para fundos de crédito high grade, family offices com apetite intermediário</li>
+              <li>Tranche Subordinada: recebe por último, paga muito mais — ou fica com o equity do excesso de spread. Frequentemente retida pelo originador (Urba) como sinal de alinhamento de incentivos</li>
+              <li>Regra de alinhamento de incentivos: quanto mais a Urba retém a subordinada, mais o investidor sênior confia. O banco vai querer ver isso claramente estruturado</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Dimensionamento das tranches</div>
+            <ul class="content-items">
+              <li>A espessura da tranche subordinada = colchão de proteção da sênior. Se a subordinada é 20% do total, a carteira pode perder até 20% sem afetar os investidores sênior</li>
+              <li>Agências de rating modelam qual % mínimo de subordinação é necessário para que a sênior tenha AAA — isso é a subordinação mínima exigida</li>
+              <li>Excess spread: se a carteira rende 18% a.a. e você paga ao investidor IPCA+8% (~12%), o excesso (~6%) vai para a subordinada — isso é um mecanismo poderoso de proteção</li>
+            </ul>
+          </div>
+          <div class="insight-box">
+            <div class="label">Insight de Mercado</div>
+            <p>Uma estrutura com subordinação de 15% e excess spread de 5% a.a. é muito mais robusta do que outra com 25% de subordinação mas sem excess spread. O fluxo de proteção recorrente vale mais que o colchão estático.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T3: CREDIT ENHANCEMENT -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico C</div>
+        <div class="day-title">Credit Enhancement — As Ferramentas de Proteção</div>
+        <div class="day-preview">Como estruturas de garantia e proteção tornam o papel mais seguro — e por que isso reduz seu custo de captação.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Os mecanismos de credit enhancement</div>
+            <ul class="content-items">
+              <li><strong>Over-collateralization (OC):</strong> ceder R$130 de recebíveis para emitir R$100 de CRI. O excesso de R$30 protege contra perdas. É o mecanismo mais comum e intuitivo</li>
+              <li><strong>Excess spread:</strong> diferença entre o retorno da carteira e o custo dos títulos emitidos. Cada mês esse excesso se acumula como proteção adicional — quanto mais tempo passa, mais robusto fica</li>
+              <li><strong>Reserva de liquidez (cash reserve):</strong> um valor em caixa travado na estrutura para cobrir descasamentos de fluxo de curto prazo. Ex: R$5mm depositados numa conta vinculada ao CVM fiduciário</li>
+              <li><strong>Subordinação:</strong> já vista no tranching — a tranche subordinada absorve perdas antes dos seniores</li>
+              <li><strong>Gatilho de reposição (replenishment trigger):</strong> se o índice de cobertura cai abaixo de X, o originador é obrigado a ceder mais recebíveis para repor o colchão</li>
+              <li><strong>Garantias externas:</strong> carta de crédito bancária, fiança, seguro de crédito — mecanismos que envolvem um terceiro garantidor. Mais raros, mais caros, mais eficazes para elevar rating</li>
+              <li><strong>Coobrigação do cedente:</strong> a Urba mantém responsabilidade residual pelo pagamento — melhora o rating mas impacta o balanço (on-balance)</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Como usar na negociação com o banco</div>
+            <ul class="content-items">
+              <li>Cada mecanismo de credit enhancement tem um custo (reserva de caixa imobilizado, subordinação retida) e um benefício (spread menor, rating mais alto)</li>
+              <li>Você vai comparar: "se eu adicionar R$10mm de cash reserve, o banco consegue reduzir o spread em 30bps? Isso compensa o custo de oportunidade do caixa imobilizado?"</li>
+            </ul>
+          </div>
+          <div class="warn-box">
+            <div class="label">Erro Clássico</div>
+            <p>Emissores aceitam incluir coobrigação do cedente para conseguir rating melhor sem entender que isso coloca a dívida "de volta" no balanço. A vantagem off-balance desaparece. Sempre questione o jurídico e o contador sobre esse impacto.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T4: PRECIFICAÇÃO -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico D</div>
+        <div class="day-title">Precificação de CRI — Cálculo de Preço e Yield</div>
+        <div class="day-preview">Como um CRI é precificado no mercado primário e secundário. O que é YTM, DV01, duration modificada e marcação a mercado.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Conceitos fundamentais de precificação</div>
+            <ul class="content-items">
+              <li><strong>Preço de um título = VPL dos fluxos futuros descontados à taxa de mercado.</strong> Se a taxa sobe, o VPL cai, e o preço cai. Relação inversa sempre</li>
+              <li><strong>YTM (Yield to Maturity):</strong> a taxa interna de retorno do título dada o preço atual e os fluxos futuros contratados. É o "preço" do dinheiro expresso como taxa</li>
+              <li><strong>Duration de Macaulay:</strong> prazo médio ponderado dos fluxos pelo seu valor presente. Mede quando, em média, você recebe de volta o seu dinheiro</li>
+              <li><strong>Duration Modificada:</strong> sensibilidade percentual do preço a uma variação de 1% na taxa. Ex: duration modificada de 5 significa que se a taxa subir 1%, o preço cai ~5%</li>
+              <li><strong>DV01 (Dollar Value of 01):</strong> variação em R$ do preço do título para uma mudança de 1bps na taxa. Usado por mesas de tesouraria para hedging. "Nosso CRI tem DV01 de R$8k" significa que para cada 1bps de movimento na taxa, o valor do papel muda R$8k</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Marcação a mercado (MTM)</div>
+            <ul class="content-items">
+              <li>Os investidores de fundos precisam marcar seus CRIs pelo valor de mercado diariamente — não pelo valor de face</li>
+              <li>Se o mercado passa a exigir IPCA+9% para papéis similares ao seu (emitido a IPCA+7,5%), seu CRI vai aparecer "abaixo do par" na carteira do fundo</li>
+              <li>Isso afeta o NAV do fundo e pode gerar resgates — o que é uma preocupação dos investidores que você vai gerenciar</li>
+              <li>A curva ANBIMA (ETTJ — Estrutura a Termo das Taxas de Juros) é a referência para marcação a mercado de CRIs em fundos</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Por que você precisa disso</div>
+            <p>Quando um gestor de fundo ligar reclamando que o seu CRI está "caindo", ele está falando de MTM. Entender isso te permite responder com fundamento: "a queda reflete a abertura de spread do mercado de IPCA+, não deterioração da carteira — o IC continua em 1,35x."</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T5: PERSPECTIVA DO INVESTIDOR -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico E</div>
+        <div class="day-title">Como Investidores Analisam uma Securitização</div>
+        <div class="day-preview">Entrar na cabeça do investidor é entender o que você precisa oferecer — e onde sua operação pode ser vulnerável.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O processo de análise de um investidor institucional</div>
+            <ul class="content-items">
+              <li><strong>Análise do originador:</strong> quem é a Urba? Saúde financeira do grupo MRV, histórico de inadimplência, qualidade de originação, capacidade de reposição de carteira</li>
+              <li><strong>Análise da carteira:</strong> vintage analysis, concentração geográfica, LTV médio, ticket médio, prazo remanescente, taxa de pré-pagamento histórica</li>
+              <li><strong>Análise estrutural:</strong> waterfall, mecanismos de credit enhancement, IC atual e histórico, covenants, gatilhos de liquidação</li>
+              <li><strong>Análise de rating:</strong> metodologia, pressupostos, última revisão, perspectiva (estável/positiva/negativa)</li>
+              <li><strong>Análise de liquidez:</strong> o papel é negociado no secundário? Qual o bid-ask spread? Quem mais tem esse papel? Se eu precisar vender, consigo?</li>
+              <li><strong>Análise de yield:</strong> a taxa oferecida compensa o risco percebido vs. alternativas comparáveis (outros CRIs, debêntures isentas, LCIs)?</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Principais riscos que o investidor monitora</div>
+            <ul class="content-items">
+              <li>Risco de crédito da carteira: inadimplência acima do esperado corrói o IC</li>
+              <li>Risco de pré-pagamento: se os devedores pagam muito rápido, o investidor recebe de volta mais cedo que planejado e precisa reinvestir (reinvestment risk)</li>
+              <li>Risco de descasamento de indexador: carteira corrigida por INCC, CRI corrigido por IPCA — divergência pode criar problema</li>
+              <li>Risco legal: cessão imperfeita, vícios nos contratos cedidos, execução de garantia em juízo</li>
+              <li>Risco de liquidez: CRIs de loteamento são menos líquidos que CRIs de grandes incorporadoras</li>
+            </ul>
+          </div>
+          <div class="insight-box">
+            <div class="label">Insight de Mercado</div>
+            <p>Os melhores originadores pensam como investidores desde o design da estrutura. Se você monta uma operação que você mesmo compraria, ela se vende. Se você monta para "fechar um deal", ela fica no livro do banco.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T6: ROADSHOW -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico F</div>
+        <div class="day-title">Roadshow — As Perguntas que Investidores Fazem</div>
+        <div class="day-preview">O roadshow é onde você vende a operação. Chegue com respostas para as 20 perguntas que sempre aparecem.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Perguntas técnicas de carteira</div>
+            <ul class="content-items">
+              <li>"Qual a inadimplência atual da carteira cedida, e como ela compara com as safras anteriores?"</li>
+              <li>"Qual o LTV médio e como ele evolui ao longo do tempo de contrato?"</li>
+              <li>"Qual foi a taxa de pré-pagamento dos últimos 12 meses?"</li>
+              <li>"Há concentração geográfica relevante? O que acontece se um empreendimento específico deteriorar?"</li>
+              <li>"Qual o prazo médio remanescente e como o duration do CRI se compara?"</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Perguntas estruturais</div>
+            <ul class="content-items">
+              <li>"Qual o IC atual e qual o covenant de IC mínimo? Qual a folga?"</li>
+              <li>"Se a inadimplência dobrar, quando o IC chega ao covenant?"</li>
+              <li>"A Urba tem capacidade de reposição de carteira? Qual o volume de novos recebíveis gerados por mês?"</li>
+              <li>"Por que a série subordinada tem essa espessura? Foi calculada por modelagem ou é arbitrária?"</li>
+              <li>"O que acontece exatamente se o covenant de IC for violado? Quais são os passos?"</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Perguntas estratégicas sobre a Urba</div>
+            <ul class="content-items">
+              <li>"Como o grupo MRV tem performado? Há risco de suporte ao negócio da Urba?"</li>
+              <li>"Qual é o plano de captação para os próximos 12-24 meses? Haverá novas emissões que diluam o valor relativo desta?"</li>
+              <li>"Qual o apetite da Urba para recompra antecipada se o mercado fechar?"</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Prepare um Q&A Document</div>
+            <p>Antes de qualquer roadshow, prepare um documento interno com essas 20 perguntas e as respostas exatas, com dados atualizados. O banco coordenador vai agradecer e os investidores vão perceber o nível de preparo.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T7: ERROS CLÁSSICOS -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico G</div>
+        <div class="day-title">Erros Clássicos de Emissores — O que Não Fazer</div>
+        <div class="day-preview">25 anos de mercado condensados nos erros que você não pode cometer. Cada um desses já custou caro a alguém.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Erros de estruturação</div>
+            <ul class="content-items">
+              <li><strong>Subordinação dimensionada pelo desejo de custo, não pelo risco real:</strong> "queremos pagar menos, então fazemos subordinação de 10%." Mas a inadimplência histórica justifica 18%. A operação nasce frágil</li>
+              <li><strong>Não incluir gatilho de reposição de carteira:</strong> o IC cai devagar e ninguém é obrigado a agir. Quando o investidor percebe, já é tarde</li>
+              <li><strong>Misturar critérios de elegibilidade frouxos com rating apertado:</strong> a agência dá AAA assumindo que só contratos saudáveis entram. Na prática, entram contratos de qualidade duvidosa. O rebaixamento vem na revisão</li>
+              <li><strong>Descasamento de indexadores:</strong> carteira corrigida por INCC, CRI corrigido por IPCA. Em períodos de construção civil aquecida, o INCC supera o IPCA e a cobertura se deteriora silenciosamente</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Erros de governança e reporte</div>
+            <ul class="content-items">
+              <li><strong>Relatórios de performance que chegam atrasados ou com dados divergentes:</strong> isso gera desconfiança imediata nos investidores e investigação da agência de rating</li>
+              <li><strong>Não ter um ponto de contato único para o agente fiduciário:</strong> o agente pergunta, vai um email para o financeiro, outro para o jurídico, a resposta demora 3 semanas. O agente escalona para a CVM</li>
+              <li><strong>Ignorar a vigilância de rating:</strong> a agência publica um relatório de vigilância com preocupações. O emissor não responde com um plano. 3 meses depois vem o rebaixamento de surpresa — que na verdade não era surpresa</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Erros de relacionamento com o mercado</div>
+            <ul class="content-items">
+              <li><strong>Prometer pipeline de novas emissões e não cumprir:</strong> investidores alocam esperando diversificação futura. Quando o pipeline não se concretiza, eles ficam presos numa posição concentrada</li>
+              <li><strong>Dar guidance de spread no roadshow e vir com spread muito diferente no bookbuilding:</strong> isso destrói a credibilidade e dificulta futuras emissões</li>
+              <li><strong>Não comunicar proativamente eventos relevantes:</strong> a inadimplência subiu 200bps. A Urba esperou o relatório mensal para comunicar. O investidor ficou sabendo pelo mercado secundário. Nunca mais compra</li>
+            </ul>
+          </div>
+          <div class="warn-box">
+            <div class="label">O Erro Fatal</div>
+            <p>O erro mais custoso não é técnico — é de postura. Emissores que tentam minimizar problemas para não assustar investidores perdem a confiança permanentemente quando a realidade aparece. Transparência agressiva é sempre a estratégia dominante no longo prazo.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T8: EXCEL -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico H</div>
+        <div class="day-title">Modelagem em Excel — Estrutura Passo a Passo</div>
+        <div class="day-preview">Como bancos estruturadores montam seus modelos. Como você vai montar o seu para ter independência analítica.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Arquitetura do modelo de securitização</div>
+            <ul class="content-items">
+              <li><strong>Aba 1 — Inputs:</strong> premissas centralizadas. Volume da emissão, over-collateral %, spread, CPR (pré-pagamento), curva de inadimplência por mês de vida do contrato, LGD, taxa de juros de referência, inflação projetada. Tudo aqui — nenhum número hardcoded nas fórmulas</li>
+              <li><strong>Aba 2 — Carteira:</strong> tabela de amortização contrato a contrato (ou por grupo de safra). Saldo inicial, juros mensais, amortização, pré-pagamento, inadimplência, saldo final. Linha = mês, coluna = contrato ou safra</li>
+              <li><strong>Aba 3 — Estrutura:</strong> cálculo do waterfall. Cada linha é um mês, cada coluna é uma "parada" da cascata. Caixa que entra → custos → juros sênior → principal sênior → IC ao final do mês</li>
+              <li><strong>Aba 4 — Cenários:</strong> Data Table do Excel com variações de CPR e inadimplência. IC mínimo ao longo de toda a estrutura para cada combinação. Cells vermelhas = abaixo do covenant</li>
+              <li><strong>Aba 5 — Output:</strong> sumário executivo. Custo all-in, IC mínimo, breakeven de inadimplência, duration, TIR da operação, comparativo com alternativas de funding</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Boas práticas de modelo financeiro</div>
+            <ul class="content-items">
+              <li>Nunca misture inputs e fórmulas na mesma célula. Azul = input, preto = fórmula</li>
+              <li>Sempre inclua uma aba de "check": soma de todos os fluxos deve bater com o saldo inicial. Se não bate, há erro</li>
+              <li>Documente suas premissas de inadimplência: de onde vieram os dados? Safra 2019-2023, excluindo COVID. Deixe isso explícito</li>
+              <li>Tenha uma versão "banco" do modelo (inputs escolhidos por você) e aceite o modelo deles para conferência. Diferenças &gt;10% em custo all-in merecem investigação</li>
+            </ul>
+          </div>
+          <div class="deliverable-box">
+            <div class="label">Exercício Prático</div>
+            <p>Construa as abas 1 a 3 para uma carteira fictícia de 200 contratos, prazo médio 96 meses, IPCA+8,5%, inadimplência de 2,5% ao ano, CPR de 8% ao ano. Monte o waterfall e verifique se o IC se mantém acima de 1,15x ao longo de toda a estrutura.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T9: OTIMIZAÇÃO DE FUNDING -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico I</div>
+        <div class="day-title">Otimização de Funding — CRI vs. FIDC vs. Alternativas</div>
+        <div class="day-preview">Quando usar cada instrumento. Como comparar alternativas de captação e construir uma estratégia de funding diversificada.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Matriz de decisão CRI vs. FIDC</div>
+            <ul class="content-items">
+              <li><strong>Use CRI quando:</strong> quer isenção de IR para ampliar a base de investidores (PF, FII), quer liquidez no secundário, quer emissão pública com registro CVM, precisa de prazo longo (7-15 anos) e indexação a IPCA</li>
+              <li><strong>Use FIDC quando:</strong> quer agilidade (processo mais rápido, 30-60 dias), quer flexibilidade de estrutura (pode colocar covenants customizados com mais facilidade), quer público qualificado/profissional sem os custos de registro público, quer testar o mercado antes de uma emissão pública</li>
+              <li><strong>FIDC privado como "ponte":</strong> muitas empresas fazem um FIDC privado com um banco âncora enquanto preparam o CRI público. Captura liquidez imediata enquanto o CRI está em processo</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Alternativas que você precisa conhecer</div>
+            <ul class="content-items">
+              <li><strong>Debentures incentivadas (Lei 12.431):</strong> isenção de IR como os CRIs, mas emitidas pela própria empresa (não securitizadora). Só para projetos de infraestrutura — não se aplica a loteamento diretamente</li>
+              <li><strong>LCI (Letra de Crédito Imobiliário):</strong> emitida por bancos, lastreada em crédito imobiliário. A Urba pode vender sua carteira a um banco que emite LCI. Perde o controle, mas tem menos estrutura</li>
+              <li><strong>CRA (Certificado de Recebíveis do Agronegócio):</strong> não se aplica à Urba diretamente, mas loteamentos rurais podem ter enquadramento — vale verificar com o jurídico</li>
+              <li><strong>Fundo Imobiliário de recebíveis (FII de papel):</strong> o FII compra os CRIs da Urba no secundário. Não é instrumento de captação direta, mas é um comprador estratégico a cultivar</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Estratégia de diversificação de funding</div>
+            <ul class="content-items">
+              <li>Não dependa de um único banco estruturador — risco de concentração de relacionamento</li>
+              <li>Não tenha todas as emissões vencendo no mesmo ano — risco de refinanciamento concentrado</li>
+              <li>Misture prazos: algumas emissões curtas (3-5 anos) e algumas longas (8-12 anos). ALM da própria Urba</li>
+              <li>Monitore o custo marginal de captação: a cada nova emissão, o mercado está te dando feedback sobre o que pensa da sua carteira. Custo subindo? Investigue antes que vire problema</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- T10: PERSPECTIVA DO BANCO -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico J</div>
+        <div class="day-title">Como Bancos Estruturam Operações — Por Dentro</div>
+        <div class="day-preview">Entender como a mesa de estruturação do banco pensa te dá vantagem real em qualquer negociação.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">O que o banco faz na estruturação</div>
+            <ul class="content-items">
+              <li>Recebe os dados da carteira da Urba → roda seu próprio modelo de inadimplência → estima qual spread é necessário para colocar a emissão → adiciona a margem de estruturação (fee) → apresenta a proposta</li>
+              <li>O banco tem uma carteira de investidores ("investidores de relacionamento") que ele sabe que comprarão. Se você tem um papel que se encaixa no mandato desses investidores, o banco consegue distribuir com spread menor</li>
+              <li>O banco também tem exposição de balanço a CRIs de loteamento. Se ele já tem muito, vai exigir mais spread pelo novo. Pergunte sutilmente qual é o apetite da tesouraria deles para o setor</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Análise de cenários que a mesa de estruturação usa</div>
+            <ul class="content-items">
+              <li><strong>Cenário base:</strong> inadimplência = média histórica, CPR = histórico, indexador = projeção de mercado</li>
+              <li><strong>Cenário stress:</strong> inadimplência = 2x a 3x o histórico. Se a sênior ainda paga, o papel está estruturado para ser vendido como investment grade</li>
+              <li><strong>Break-even analysis:</strong> qual o % máximo de inadimplência que a estrutura suporta antes de prejudicar a sênior? Isso é o que o banco apresenta para o investidor como "proteção"</li>
+            </ul>
+          </div>
+          <div class="insight-box">
+            <div class="label">Insight de Mercado</div>
+            <p>Quando você rodar o mesmo modelo que o banco rodou, e os números baterem, você está na posição de negociar como par — não como cliente. Esse é o objetivo do Módulo 3 inteiro.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T11: TEMPLATES E DASHBOARDS -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico K</div>
+        <div class="day-title">Templates, Dashboards e Relatórios — O Que Construir</div>
+        <div class="day-preview">As ferramentas concretas que você vai criar para ser a inteligência central da Urba em operações estruturadas.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Dashboard 1 — Monitoramento de Emissões (semanal)</div>
+            <ul class="content-items">
+              <li>Linha por emissão ativa (CRI-01, CRI-02, FIDC-01...)</li>
+              <li>Colunas: saldo emitido, saldo de recebíveis, IC atual, IC mínimo (covenant), inadimplência %, rating atual, próximo vencimento de série, próximo evento de monitoramento de agência</li>
+              <li>Semáforo automático: verde (IC &gt; 1,3x), amarelo (1,15x–1,3x), vermelho (&lt;1,15x)</li>
+              <li>Atualizado toda segunda-feira antes do stand-up com o CFO</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Dashboard 2 — Pipeline de Carteira (mensal)</div>
+            <ul class="content-items">
+              <li>Saldo total de recebíveis: cedidos em estruturas ativas + disponíveis para cessão futura</li>
+              <li>Geração mensal de novos recebíveis (contratos novos assinados no período)</li>
+              <li>Inadimplência da carteira total por safra (vintage chart)</li>
+              <li>CPR da carteira total (pré-pagamento)</li>
+              <li>Capacidade estimada de nova emissão nos próximos 90/180 dias</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Relatório mensal para investidores (padrão)</div>
+            <ul class="content-items">
+              <li>Capa: nome da emissão, data do relatório, rating atual</li>
+              <li>Seção 1 — Desempenho da carteira: saldo, inadimplência por faixa de atraso, pré-pagamento do mês</li>
+              <li>Seção 2 — Posição da estrutura: IC atual vs. covenant, saldo de reserva de liquidez (se houver)</li>
+              <li>Seção 3 — Eventos do período: substituições de recebíveis realizadas, comunicações ao agente fiduciário</li>
+              <li>Seção 4 — Perspectiva: há algum fator de atenção para os próximos 90 dias?</li>
+              <li>Formato: máximo 4 páginas. Enviado pelo agente fiduciário, mas redigido (na prática) por você</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Template de análise de nova emissão (one-pager para CFO)</div>
+            <ul class="content-items">
+              <li>Linha 1 — Objeto: "Proposta de emissão de CRI Série Sênior — R$ 150mm — IPCA + X% — Prazo 8 anos"</li>
+              <li>Linha 2 — Custo all-in: taxa do investidor + fees + custos operacionais = X% a.a. efetivo</li>
+              <li>Linha 3 — Comparativo: custo atual de emissões similares no mercado (ANBIMA), custo da última emissão da Urba</li>
+              <li>Linha 4 — Estrutura: sênior R$150mm (75%), subordinada R$50mm (25%), over-collateral implícito de 33%</li>
+              <li>Linha 5 — Stress: breakeven de inadimplência, IC mínimo no cenário estressado</li>
+              <li>Linha 6 — Recomendação e próximos passos</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- T12: GOVERNANÇA -->
+      <div class="day-card" style="--card-accent: var(--accent6)" onclick="toggleCard(this)">
+        <div class="day-num">Tópico L</div>
+        <div class="day-title">Governança e Reporte — Melhores Práticas</div>
+        <div class="day-preview">A governança interna de uma operação estruturada é o que separa empresas que têm problemas de empresas que gerenciam problemas.</div>
+        <div class="day-content">
+          <div class="content-block">
+            <div class="content-label">Governança interna</div>
+            <ul class="content-items">
+              <li><strong>Comitê de Gestão de Passivos (se não existir, proponha criar):</strong> reunião mensal com CFO, jurídico e você. Pauta: performance de emissões ativas, pipeline de novas captações, alertas de covenant. Isso formaliza seu papel e cria um ritual institucional</li>
+              <li><strong>Matriz de responsabilidades (RACI):</strong> para cada obrigação contratual (relatório mensal, substituição de recebíveis, notificação de evento), quem é responsável, quem aprova, quem é consultado, quem é informado. Clareza previne falhas de comunicação</li>
+              <li><strong>Arquivo documental centralizado:</strong> cada emissão tem uma pasta com: prospecto, termo de cessão, relatórios de rating, relatórios mensais, comunicações ao agente fiduciário, aprovações do comitê. Organização cronológica</li>
+              <li><strong>Calendário de obrigações:</strong> toda obrigação contratual de cada emissão ativa num único calendário. Datas de relatório, datas de teste de covenant, datas de vencimento de série, datas de revisão de rating. Com alertas 15 e 5 dias antes</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Melhores práticas de reporte externo</div>
+            <ul class="content-items">
+              <li>Estabeleça um ciclo previsível: relatórios sempre no mesmo dia do mês (ex: dia 10 de cada mês, referência ao mês anterior). Investidores odeiam imprevisibilidade</li>
+              <li>Nunca envie um relatório com dados que você sabe que serão questionados sem incluir uma nota explicativa proativa</li>
+              <li>Mantenha um registro de todas as comunicações com o agente fiduciário e com as agências de rating — são documentos que podem ser relevantes em disputas futuras</li>
+              <li>Crie um template de fato relevante para cada tipo de evento previsto nos contratos. Quando o evento ocorre, você tem 2 horas para comunicar — não é hora de escrever do zero</li>
+            </ul>
+          </div>
+          <div class="content-block">
+            <div class="content-label">Como se posicionar como referência interna</div>
+            <ul class="content-items">
+              <li>Seja o único ponto de contato para bancos, investidores e agências. Centralizar o relacionamento centraliza a informação — e a informação é poder</li>
+              <li>Nos primeiros 90 dias, organize um "mapeamento de emissões ativas": leia cada prospecto, entenda cada covenant, documente cada prazo. Entregue ao CFO um relatório de onboarding. Isso demonstra rigor e constrói confiança imediata</li>
+              <li>Proponha ao menos 1 melhoria de processo por trimestre: um dashboard novo, uma automação de relatório, uma negociação de redução de fee. Mostre que você está construindo, não apenas operando</li>
+            </ul>
+          </div>
+          <div class="insight-box">
+            <div class="label">Insight Final</div>
+            <p>A governança não é burocracia — é o que te permite dormir tranquilo sabendo que nenhum covenant foi violado, nenhum relatório atrasou, nenhum investidor foi surpreendido. E é o que te permite mostrar, com dados, que você construiu algo de valor para a Urba.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <p class="footer-text">Programa de Imersão v2 · <strong>Pedro Henrique Rodrigues Nogueira</strong> · Urba Loteamentos / Grupo MRV&CO · 2026</p>
+  </footer>
+
+</div>
+
+<script>
+  function showModule(id) {
+    document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+  function toggleCard(card) {
+    const isExpanded = card.classList.contains('expanded');
+    card.closest('.days-grid').querySelectorAll('.day-card').forEach(c => c.classList.remove('expanded'));
+    if (!isExpanded) card.classList.add('expanded');
+  }
+</script>
+</body>
+</html>
